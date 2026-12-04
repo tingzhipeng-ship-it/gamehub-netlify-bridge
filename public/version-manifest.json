@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "policy": "opt-in; no automatic upgrade",
+  "versions": [
+    {
+      "id": "v2",
+      "name": "V2 earlier preview",
+      "path": "/v2.html",
+      "kind": "snapshot",
+      "notes": "Standalone preview; not the user's live deployed website"
+    },
+    {
+      "id": "v3",
+      "name": "V3 earlier preview",
+      "path": "/v3.html",
+      "kind": "snapshot",
+      "notes": "Standalone preview; AI backend requires configuration"
+    },
+    {
+      "id": "v4",
+      "name": "V4 pre-release preview",
+      "path": "/gamehub-v4-preview.html",
+      "kind": "snapshot",
+      "notes": "Hardware/AI features not all verified live"
+    }
+  ]
+}
