@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameHub Mini — Version Manager</title><style>
+:root { color-scheme: dark; --ink:#e9f0ff; --muted:#b9c5db; --accent:#7db7ff; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif; color:var(--ink);background:radial-gradient(circle at 18% 0,#344078 0,transparent 40%),radial-gradient(circle at 86% 12%,#194f62 0,transparent 42%),#080e1f; min-height:100vh; }
+main { max-width:990px; padding:34px 20px 78px; margin:auto; }
+.header { display:flex; gap:14px; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+.brand { color:#9acaff; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; }
+h1 { font-size:clamp(28px,5vw,46px); letter-spacing:-.045em; margin:18px 0 5px; line-height:1.13; }
+h2 {font-size:19px;margin:0 0 10px;}
+p {color:var(--muted); margin:7px 0 16px;}
+small { color:var(--muted); }
+.panel { background:#111a36db;border:1px solid #8fa6df34;border-radius:17px;padding:20px; box-shadow:0 9px 25px #0002; }
+.grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin:22px 0;}
+.version {display:flex;flex-direction:column; gap:9px;}
+.version[aria-current="true"] {outline:2px solid #82cfff;outline-offset:2px;}
+.vtag {font-size:11px;font-weight:700;color:#90e0c9;letter-spacing:.1em;text-transform:uppercase;}
+.version h2 {font-size:30px;margin:0}
+.version ul {padding-left:18px;color:var(--muted);font-size:13px;margin:3px 0 15px;flex:1;}
+button,a.action {border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;font-weight:750;text-align:center;display:block;text-decoration:none;}
+button.primary{color:#071730;background:#87bbff;border:1px solid #9ecaff}
+button.primary:hover{background:#b3d5ff}
+a.secondary {color:#c8deff;background:#ffffff0d;border:1px solid #ffffff30}
+a.secondary:hover{background:#ffffff19}
+.actions {display:grid;gap:7px}
+#saved {color:#a9f1d8;font-weight:700}
+#stored {padding:10px 12px;border:1px solid #709dd14d;border-radius:10px;background:#7eb8ff0b;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.notice {background:#ffffff08;border-left:3px solid #9ccbff;border-radius:7px;padding:12px 15px;margin-top:16px;font-size:13px;color:var(--muted);}
+.header a {color:#b8e3ff}
+#clear {background:transparent;color:#c6defe;border:1px solid #ffffff40;}
+@media(max-width:760px){.grid {grid-template-columns:1fr}.version ul {min-height:0}main {padding-top:20px}}
+</style></head><body>
+<main>
+ <div class="header"><span class="brand">✦ GameHub Mini · Version Manager</span><a href="gamehub-v4-preview.html">View V4 without changing preference</a></div>
+ <h1>Your GameHub, your version.</h1>
+ <p>Choose when to upgrade. Older website snapshots remain available, and trying another version does not change your saved preference.</p>
+ <div class="panel" id="stored" role="status" aria-live="polite"><div><b>Saved version:</b> <span id="saved">None selected</span><div><small id="savedHelp">Pick a version below. Nothing will update automatically.</small></div></div><div class="actions" style="display:flex;gap:7px"><button id="continue" class="primary" disabled>Continue</button><button id="clear">Forget choice</button></div></div>
+ <div class="grid">
+  <article class="panel version" data-version="v2"><div class="vtag">Older stable preview</div><h2>V2</h2><p>Original GameHub experience</p><ul><li>Games, dashboard and themes</li><li>ESP32 connection and hardware tests</li><li>Less complex than the newer previews</li></ul><div class="actions"><button class="primary" data-pin="v2">Stay on V2</button><a class="action secondary" href="v2.html">Just preview V2</a></div></article>
+  <article class="panel version" data-version="v3"><div class="vtag">Older preview</div><h2>V3</h2><p>Additional AI and controller tools</p><ul><li>AI Studio interface and device profiles</li><li>USB game-file management</li><li>More dashboard customization</li></ul><div class="actions"><button class="primary" data-pin="v3">Stay on V3</button><a class="action secondary" href="v3.html">Just preview V3</a></div></article>
+  <article class="panel version" data-version="v4"><div class="vtag">Latest pre-release preview</div><h2>V4</h2><p>Additional browser / ESP32 features</p><ul><li>Browser-to-OLED Performance Mode demo</li><li>More connection/recovery diagnostics</li><li>Updated AI backend safeguards</li></ul><div class="actions"><button class="primary" data-pin="v4">Switch to V4</button><a class="action secondary" href="gamehub-v4-preview.html">Just preview V4</a></div></article>
+ </div>
+ <section class="panel"><h2>Updates are your choice</h2><p>You can always return here from the Version Settings link in each preview. Saving V2 or V3 never installs or downgrades ESP32 firmware. These pages are snapshots, not yet verified copies of your live Netlify website.</p><p>Preferences are saved in <b>this browser</b>; using another phone or PC requires making the selection there until live account synchronization is built.</p><div class="notice">Security-critical backend fixes can still be applied. Do not use an old, insecure authentication or API service just because the website is pinned to an older interface. Games and settings may not be portable across versions; back up important data before switching.</div></section>
+</main>
+<script>
+(()=>{'use strict';
+const KEY='gamehub_release_pin_v1';
+const ROUTES=Object.freeze({v2:'v2.html',v3:'v3.html',v4:'gamehub-v4-preview.html'});
+const LABELS={v2:'V2 — Original preview',v3:'V3 — AI & Device Tools',v4:'V4 — Pre-release'};
+const savedEl=document.querySelector('#saved'),next=document.querySelector('#continue');
+let current=null;
+function read(){try{const value=localStorage.getItem(KEY);return Object.prototype.hasOwnProperty.call(ROUTES,value)?value:null;}catch{return null;}}
+function store(value){try{localStorage.setItem(KEY,value);return true;}catch{return false;}}
+function remove(){try{localStorage.removeItem(KEY);}catch{}}
+function refresh(){current=read();savedEl.textContent=current?LABELS[current]:'None selected';
+ next.disabled=!current;
+ document.querySelectorAll('.version').forEach(card=>card.setAttribute('aria-current',String(card.dataset.version===current)));
+ document.querySelector('#savedHelp').textContent=current?'Opening the saved version is a manual action. No upgrade is forced.':'Pick a version below. Nothing will update automatically.';}
+document.querySelectorAll('[data-pin]').forEach(button=>button.addEventListener('click',()=>{
+ const v=button.dataset.pin; if(!Object.prototype.hasOwnProperty.call(ROUTES,v))return;
+ if(!store(v)){alert('This browser could not save your choice. You can still open the preview manually.');return;}
+ refresh();window.location.assign(ROUTES[v]);
+}));
+next.addEventListener('click',()=>{if(current)window.location.assign(ROUTES[current]);});
+document.querySelector('#clear').addEventListener('click',()=>{remove();refresh();});
+refresh();
+})();
+</script></body></html>
